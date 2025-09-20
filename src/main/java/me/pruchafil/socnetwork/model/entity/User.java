@@ -1,7 +1,14 @@
 package me.pruchafil.socnetwork.model.entity;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "\"user\"", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"email"}, name = "uq_user_email"),
+        @UniqueConstraint(columnNames = "username", name = "uq_user_username")
+})
 public class User {
     Integer id;
     String username;
@@ -10,6 +17,8 @@ public class User {
     LocalDateTime created;
     Boolean inactive = Boolean.FALSE;
 
+    Admin admin;
+
     public User(Integer id, String username, String email, String password, LocalDateTime created, Boolean inactive) {
         this.id = id;
         this.username = username;
@@ -17,6 +26,20 @@ public class User {
         this.password = password;
         this.created = created;
         this.inactive = inactive;
+    }
+
+    public User() {
+    }
+
+    @Id
+    @SequenceGenerator(name = "SEQ_GEN", sequenceName = "user_id_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "SEQ_GEN")
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getUsername() {
@@ -59,7 +82,12 @@ public class User {
         this.inactive = inactive;
     }
 
-    public Integer getId() {
-        return id;
+    @OneToOne(optional = true, mappedBy = "user")
+    public Admin getAdmin() {
+        return admin;
+    }
+
+    public void setAdmin(Admin admin) {
+        this.admin = admin;
     }
 }
